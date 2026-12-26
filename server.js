@@ -1,4 +1,3 @@
-process.env["NODE_TLS_REJECT_UNAUTHORIZED"]=0;
 const express = require('express');
 const path = require('path');
 const { OpenAIAPI } = require('./openai');
@@ -16,13 +15,18 @@ app.get('/', (req, res) => {
 app.post('/getChatbotResponse', async (req, res) => {
     const userMessage = req.body.userMessage;
 
-    // Use OpenAI API to generate a response
-    const chatbotResponse = await OpenAIAPI.generateResponse(userMessage);
-
-    // Send the response back to the client
-    res.json({ chatbotResponse });
+    try {
+        const chatbotResponse = await OpenAIAPI.generateResponse(userMessage);
+        res.json({ chatbotResponse });
+    } catch {
+        res.status(502).json({ chatbotResponse: 'Chat temporarily unavailable.' });
+    }
 });
 
-app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-});
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log(`Server is running on port ${port}`);
+    });
+}
+
+module.exports = app;
