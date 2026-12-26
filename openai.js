@@ -2,11 +2,11 @@ const { OpenAIAPIKey } = require('./config'); // Asegúrate de tener config.js c
 
 class OpenAIAPI {
     static async generateResponse(userMessage) {
-        const fetch = (await import('node-fetch')).default;
         const apiKey = OpenAIAPIKey;
         const endpoint = 'https://api.openai.com/v1/chat/completions'; // Cambia el endpoint
         const response = await fetch(endpoint, {
             method: 'POST',
+            redirect: 'error',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${apiKey}`,
